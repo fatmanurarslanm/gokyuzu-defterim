@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#2a1b42">
+<link rel="icon" type="image/png" sizes="64x64" href="icon-64.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gökyüzü">
+<title>Gökyüzü Defterim</title>
+<meta name="claude:search" content="Kişisel günlük burç ve hatırlatıcı uygulaması. Bugünün Ay evresini, Ay burcunu ve gezegen konumlarını hesaplar; günlük, haftalık ve aylık burç yorumlarını kaynaklardan derler. Kandiller, bayramlar, saç ve tırnak kesim günleri, şanslı günler ve mizaç bilgisini gösterir, takvime hatırlatıcı olarak eklenebilir. Gece mavisi bir zodyak çarkı üzerinde gökyüzü defteri gibi görünür.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:light-dark(#f3eefc,#1a1128);--panel:light-dark(#ffffff,#251a38);--ink:light-dark(#1f1430,#f1eaff);--mute:light-dark(#5d5070,#b9abd2);
+--line:light-dark(#ddd2ef,#3a2c52);--lil:light-dark(#6a4fc4,#cbb8ff);--acc:light-dark(#d4483a,#ff8a7a);--good:light-dark(#2f7d5b,#7fdcae);--warn:light-dark(#b2542a,#ffb38a);
+--band:light-dark(#2a1b42,#120b1d);--bandink:#f1eaff}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px}
+a{color:var(--lil)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--band);color:var(--bandink);padding-top:env(safe-area-inset-top,0px)}
+.wrap{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+footer{padding-bottom:max(26px,env(safe-area-inset-bottom,0px))}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:14px}
+header .brand{font-family:Marcellus,serif;font-size:22px}
+nav{display:flex;gap:6px;overflow-x:auto}
+nav a{color:var(--bandink);text-decoration:none;padding:10px 14px;border-radius:999px;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:#ffffff22}
+.who{display:flex;gap:6px;flex-wrap:wrap}
+button,.btn{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+header button{background:transparent;color:var(--bandink);border-color:#ffffff40}
+header button.on{background:var(--acc);border-color:var(--acc)}
+button.pri{background:var(--lil);color:light-dark(#fff,#1a1128);border-color:var(--lil)}
+.hero{background:var(--band);color:var(--bandink);padding:10px 0 36px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+#wheel{width:100%;max-width:560px;aspect-ratio:1;display:block;margin:auto}
+.hero .date{color:#cbb8ff;font-size:17px}
+.verdict{font-family:Marcellus,serif;font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:.2em 0 .3em}
+.verdict b{color:#ff8a7a;font-weight:400}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.fact{background:#ffffff10;border-radius:14px;padding:10px 14px}
+.fact small{display:block;color:#cbb8ff;font-size:13px}
+.fact span{font-size:17px}
+.reasons{margin:0;padding:0;list-style:none}
+.reasons li{padding:6px 0 6px 18px;position:relative}
+.reasons li::before{content:"";position:absolute;left:0;top:15px;width:8px;height:8px;border-radius:50%;background:#cbb8ff}
+.reasons li.p::before{background:#7fdcae}.reasons li.n::before{background:#ffb38a}
+section{padding:38px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h3{margin-bottom:.3em}
+.mute{color:var(--mute)}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:light-dark(#ece4fb,#33264b);color:var(--ink);margin:2px 4px 2px 0}
+.tag.good{background:light-dark(#dff3ea,#1f3b30)}.tag.warn{background:light-dark(#fde6da,#46291e)}.tag.rel{background:light-dark(#efe1ff,#3b2752)}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:760px}
+.wh{text-align:center;font-size:13px;color:var(--mute);padding:2px 0}
+.day.past{opacity:.38;cursor:default}.day.today{border:2px solid var(--acc)}
+.day .w{font-size:12px;color:var(--lil);min-height:1em}
+.day{border-radius:12px;padding:6px 2px;text-align:center;border:1px solid var(--line);background:var(--panel);cursor:pointer;font:inherit;color:var(--ink);min-height:64px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.day .n{font-size:20px;font-family:Marcellus,serif;line-height:1}
+.day .m{font-size:13px;letter-spacing:.5px;color:var(--acc);min-height:1em}
+.day.s3{background:light-dark(#d8f1e5,#1c3a2e);border-color:var(--good)}.day.s2{background:light-dark(#eaf7f0,#213229)}
+.day.sneg{background:light-dark(#fdeee5,#3a241c)}
+.day.sel{outline:3px solid var(--lil)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute);margin-top:10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.reading p{margin:.2em 0 .9em}.reading h4{margin:.6em 0 .1em;font-size:15px;color:var(--lil);font-weight:600}
+.src{font-size:14px}.src a{overflow-wrap:anywhere}
+.list{display:flex;flex-direction:column;gap:8px}
+.ev{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.ev .d{font-family:Marcellus,serif;font-size:18px;line-height:1.1}.ev .d small{display:block;font-family:Outfit;font-size:13px;color:var(--mute)}
+.ev .t b{font-weight:600}.ev .t div{font-size:14px;color:var(--mute)}
+.ev a{font-size:14px;white-space:nowrap}
+@media(max-width:560px){.ev{grid-template-columns:76px minmax(0,1fr)}.ev a{grid-column:2}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px}
+.sign{text-align:left;flex-direction:column;align-items:flex-start;border-radius:16px;padding:14px;gap:2px}
+.sign .g{font-size:26px;line-height:1}.sign small{color:var(--mute);font-size:13px}
+.sign.me{border-color:var(--acc);border-width:2px}
+.note{border-left:4px solid var(--lil);padding:10px 16px;background:var(--panel);border-radius:0 12px 12px 0}
+.switch{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+footer{background:var(--band);color:#cbb8ff;padding:26px 0;font-size:14px}
+
+.tabbar{display:none}
+.more{margin-top:10px}
+.mh{font-family:Marcellus,serif;font-size:20px;margin:14px 0 2px;color:var(--lil)}
+@media(max-width:1180px){
+ header nav{display:none}
+ :not(body)[data-v]{display:none}
+ body[data-v=bugun] [data-v=bugun],body[data-v=yorumlar] [data-v=yorumlar],body[data-v=takvim] [data-v=takvim],body[data-v=mizac] [data-v=mizac],body[data-v=burclar] [data-v=burclar]{display:block}
+ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--band);border-top:1px solid #ffffff22;padding:0 max(env(safe-area-inset-right,0px),calc(50% - 320px)) env(safe-area-inset-bottom) max(env(safe-area-inset-left,0px),calc(50% - 320px))}
+ .tabbar a{color:#b9abd2;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;font-size:13px;min-height:56px}
+ .tabbar a[aria-current=page]{color:#ff8a7a}
+ header{position:sticky;top:0;z-index:9}
+ .hero{padding:10px 0 28px}
+ .strip{margin-inline:auto}
+ html{scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
+}
+@media(min-width:701px) and (max-width:1180px){
+ .tabbar a{font-size:14px;flex-direction:row;justify-content:center;gap:8px}
+ .signs{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #wheel{max-width:480px}
+}
+@media(max-width:700px){
+ header nav{display:none}
+ header .wrap{flex-wrap:nowrap;padding-block:10px}
+ header .brand{font-size:clamp(17px,5.3vw,23px)}
+ header .wrap{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));gap:8px}
+ body{-webkit-tap-highlight-color:transparent}
+ .tabbar{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+ header button{min-height:40px;padding:6px 9px;font-size:14px;white-space:nowrap}
+ .who{flex-wrap:nowrap;flex:none;gap:5px}
+ header .brand{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ :not(body)[data-v]{display:none}
+ body[data-v=bugun] [data-v=bugun],body[data-v=yorumlar] [data-v=yorumlar],body[data-v=takvim] [data-v=takvim],body[data-v=mizac] [data-v=mizac],body[data-v=burclar] [data-v=burclar]{display:block}
+ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--band);border-top:1px solid #ffffff22;padding-bottom:env(safe-area-inset-bottom)}
+ .tabbar a{color:#b9abd2;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;font-size:13px;min-height:56px}
+ .tabbar a[aria-current=page]{color:#ff8a7a}
+ .hero{padding:4px 0 22px}
+ .hero .wrap{gap:8px}
+ #wheel{max-width:400px;margin:0 -6px}
+ .verdict{font-size:32px}
+ .facts{margin:12px 0 4px}
+ section{padding:22px 0}
+ h2{font-size:26px}
+ .strip{gap:4px}
+ .day{min-height:54px;border-radius:9px;padding:4px 0}
+ .day .n{font-size:17px}
+ .day .m{font-size:11px;letter-spacing:0}
+ .day .w{font-size:11px}
+ .ev{grid-template-columns:58px minmax(0,1fr);gap:4px 10px;padding:10px 12px}
+ .ev .d{font-size:16px}
+ .ev .t div{font-size:14px}
+ header{position:sticky;top:0;z-index:9}
+ html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+ .signs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .sign{padding:10px;border-radius:14px}
+ .sign .g{font-size:22px}
+ .sign small{display:none}
+ .sign .tag{font-size:12px;padding:2px 6px}
+}
+dialog{border:0;border-radius:20px;padding:22px;max-width:min(440px,calc(100vw - 24px));width:100%;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:#120b1dcc}
+dialog label{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-size:14px;color:var(--mute)}
+dialog input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+[hidden]{display:none!important}
+.loading{color:var(--mute);font-style:italic}
+@media(prefers-reduced-motion:no-preference){.fade{animation:f .4s ease}@keyframes f{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">Gökyüzü Defterim</div>
+  <nav aria-label="Bölümler">
+    <a href="#bugun">Bugün</a><a href="#yorumlar">Yorumlar</a><a href="#takvim">Özel günler</a><a href="#mizac">Mizaç</a><a href="#burclar">Tüm burçlar</a>
+  </nav>
+  <div class="who" role="group" aria-label="Kimin için">
+    <button id="p-fn" class="on">Ben</button><button id="p-es">Eşim</button>
+  </div>
+</div></header>
+
+<div class="hero" id="bugun" data-v="bugun"><div class="wrap">
+  <svg id="wheel" viewBox="-300 -300 600 600" role="img" aria-label="Bugünün gökyüzü çarkı"></svg>
+  <div>
+    <div class="date" id="h-date">Gökyüzü hesaplanıyor…</div>
+    <div class="verdict" id="h-verdict">Bugün</div>
+    <ul class="reasons" id="h-reasons"></ul>
+    <div class="facts" id="h-facts"></div>
+      </div>
+</div></div>
+
+<section data-v="bugun"><div class="wrap">
+  <h2>Önümüzdeki 5 hafta</h2>
+  <p class="mute" id="strip-sub">Yeşil günler bahtının açık olduğu günler. Bir güne dokun, ayrıntısı üstte açılsın.</p>
+  <div class="strip" id="strip"></div>
+  <div class="legend"><span>S: saç kesimine uygun</span><span>T: tırnak için sünnet günü</span><span>K: kandil / bayram</span><span>●: yeni ay veya dolunay</span><span>R: Merkür geri</span></div>
+</div></section>
+
+<section id="yorumlar" data-v="yorumlar" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <h2 id="y-title">Yorumlar</h2>
+  <p class="mute">Yorumu istediğinde Claude, tanınmış astroloji kaynaklarını internette tarar, ortak noktaları bugünün hesaplanmış gökyüzü verisiyle birleştirir ve kaynakları altta listeler. Yorumlar bu tarayıcıda saklanır, aynı gün tekrar istemen gerekmez.</p>
+  <div class="tabs" role="group" aria-label="Dönem">
+    <button id="t-gun" class="on">Günlük</button><button id="t-hafta">Haftalık</button><button id="t-ay">Aylık</button><button id="t-yil">Yıllık</button>
+    <button id="y-get" class="pri">Kaynaklardan yorum getir</button>
+  </div>
+  <div class="grid">
+    <div class="card reading" id="y-out"></div>
+    <div class="card" id="y-sky"></div>
+  </div>
+</div></section>
+
+<section id="takvim" data-v="takvim"><div class="wrap">
+  <h2>Özel günler, 12 ay</h2>
+  <p class="mute">Kandiller ve bayramlar Diyanet takviminden; Ay evreleri, tutulmalar ve Merkür gerilemesi bu sayfada astronomik olarak hesaplanır. Her satırı tek tek Google Takvim'e ekleyebilir ya da hepsini sabah 09.00 hatırlatıcılı bir takvim dosyası olarak indirebilirsin.</p>
+  <div class="chips" id="chips"></div>
+  <div class="switch"><button id="ics" class="pri">Takvim dosyası indir (.ics)</button><span id="ics-msg" class="mute"></span></div>
+  <div class="list" id="events"></div>
+</div></section>
+
+<section id="mizac" data-v="mizac" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <h2 id="m-title">Mizaç ve sana uygun işler</h2>
+  <div class="grid" id="m-grid"></div>
+</div></section>
+
+<section id="burclar" data-v="burclar"><div class="wrap">
+  <h2>Tüm burçlar, bugün</h2>
+  <p class="mute">Her burç için bugünkü Ay'ın konumuna göre kısa bir hal. Bir burca dokunursan Yorumlar bölümü o burca geçer.</p>
+  <div class="signs" id="signs"></div>
+</div></section>
+
+<section data-v="mizac"><div class="wrap">
+  <div class="note"><b>Dini bakışla bir not.</b> Diyanet'in ifadesiyle geleceği ve gaybı yalnızca Allah bilir; yıldızlardan kesin hüküm çıkarmak (müneccimlik) dinen kabul görmez. Bu sayfadaki burç yorumlarını tefekkür ve eğlence için oku. Kandil, bayram, Cuma, sünnet oruç günleri ve tırnak kesme âdabı ise İslami kaynaklara dayanır ve sayfada ayrıca işaretlenir. Hicri tarih Ümmü'l-Kurâ takviminden hesaplanır; Diyanet takvimiyle bir gün fark edebilir.</div>
+</div></section>
+
+<footer><div class="wrap"><button id="edit-p" style="float:right;margin-left:12px">Kişileri düzenle</button>Konumlar astronomy-engine kütüphanesiyle hesaplanır (Türkiye saati). Doğum saatleri bilinmediği için yükselen burç hesaplanmaz, Ay burcu yaklaşık verilir.</div></footer>
+
+
+<dialog id="setup" aria-labelledby="su-t"><form id="su-f" method="dialog">
+ <h2 id="su-t">Kişiler</h2>
+ <p class="mute">Bu bilgiler yalnızca bu telefonda saklanır, internete gönderilmez.</p>
+ <label>Adın<input id="su-n1" autocomplete="off" required></label>
+ <label>Doğum tarihin<input id="su-d1" type="date" required></label>
+ <label>Eşinin adı (isteğe bağlı)<input id="su-n2" autocomplete="off"></label>
+ <label>Eşinin doğum tarihi<input id="su-d2" type="date"></label>
+ <div class="switch"><button class="pri" id="su-ok" type="submit">Kaydet</button><button type="button" id="su-link">Başka telefona aktar</button></div>
+ <p class="mute" id="su-msg" style="font-size:14px"></p>
+</form></dialog>
+<nav class="tabbar" aria-label="Uygulama sekmeleri"><a href="#bugun" data-t="bugun"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Bugün</span></a><a href="#yorumlar" data-t="yorumlar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Yorum</span></a><a href="#takvim" data-t="takvim"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Günler</span></a><a href="#mizac" data-t="mizac"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4-3-8-6-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5-4 8-8 11z"/></svg><span>Mizaç</span></a><a href="#burclar" data-t="burclar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg><span>Burçlar</span></a></nav>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AE=window.Astronomy;
+const S=['Koç','Boğa','İkizler','Yengeç','Aslan','Başak','Terazi','Akrep','Yay','Oğlak','Kova','Balık'];
+const SEN=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const G=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'].map(g=>g+'\uFE0E');
+const EL=['Ateş','Toprak','Hava','Su'];
+const DAYS=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const MON=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const HM=['Muharrem','Safer','Rebiülevvel','Rebiülahir','Cemaziyelevvel','Cemaziyelahir','Recep','Şaban','Ramazan','Şevval','Zilkade','Zilhicce'];
+const RANGES=['21 Mart – 19 Nisan','20 Nisan – 20 Mayıs','21 Mayıs – 20 Haziran','21 Haziran – 22 Temmuz','23 Temmuz – 22 Ağustos','23 Ağustos – 22 Eylül','23 Eylül – 22 Ekim','23 Ekim – 21 Kasım','22 Kasım – 21 Aralık','22 Aralık – 19 Ocak','20 Ocak – 18 Şubat','19 Şubat – 20 Mart'];
+
+/* Mizaç: dört unsur ve dört hılt, Marifetname'nin de dayandığı klasik İslam tıbbı ve hey'et geleneği */
+const MIZ=[
+ {n:'Safravi (sıcak ve kuru)',d:'Ateş unsuru baskın. Çabuk karar verir, girişkendir, öfkesi çabuk gelir çabuk geçer.',den:'Serinletici gıdalar, sakinleştirici zikir, acele kararlardan önce bir gece beklemek.'},
+ {n:'Sevdavi (soğuk ve kuru)',d:'Toprak unsuru baskın. Sabırlı, derinden düşünen, sadık ve istikrarlıdır; içine kapanmaya meyleder.',den:'Güneş, yürüyüş, sohbet ve ılık-nemli gıdalar; yalnız kalınca tefekküre değil kaygıya kaymamak.'},
+ {n:'Demevi (sıcak ve nemli)',d:'Hava unsuru baskın. Neşeli, sosyal, zarif ve uyum arayan; kararsızlığa ve herkesi memnun etme isteğine açık.',den:'Ölçülü yemek, düzenli uyku, bir işi bitirmeden yenisine başlamamak, istişareden sonra kararı vermek.'},
+ {n:'Balgami (soğuk ve nemli)',d:'Su unsuru baskın. Şefkatli, sezgisi kuvvetli, sakin ve sabırlı; hareketsizliğe ve kırılganlığa açık.',den:'Hareket, sıcak ve kuru gıdalar, sabah erken kalkmak, duygularını yazıya dökmek.'}];
+const JOBS=[
+ ['Girişimcilik, spor koçluğu, liderlik, acil durum işleri','Cesaret, başlatma gücü','Sabır, sonunu getirmek'],
+ ['Finans, mutfak, bahçe ve tarım, el sanatları, emlak','Sebat, güzellik duygusu, güven','İnatlaşmak, değişime direnmek'],
+ ['Yazarlık, öğretmenlik, medya, satış, çeviri','Merak, dil yeteneği, hız','Dağınıklık, yüzeysellik'],
+ ['Sağlık ve bakım, eğitim, aile danışmanlığı, gıda','Şefkat, koruma, sezgi','Alınganlık, geçmişe takılmak'],
+ ['Sahne, tasarım, yöneticilik, çocuk eğitimi, organizasyon','Cömertlik, karizma, yaratıcılık','Gurur, takdir beklemek'],
+ ['Sağlık, muhasebe, editörlük, araştırma, planlama','Titizlik, hizmet, analiz','Mükemmeliyetçilik, endişe'],
+ ['Hukuk ve arabuluculuk, iç mimarlık, moda ve güzellik, diplomasi, insan kaynakları, grafik tasarım','Adalet duygusu, estetik, ikna, ortaklık kurma','Kararsızlık, çatışmadan kaçmak'],
+ ['Psikoloji, araştırma, cerrahi, finans analizi, kriz yönetimi','Derinlik, odak, dönüştürme gücü','Kıskançlık, kontrol isteği'],
+ ['Akademi, seyahat ve turizm, yayıncılık, din ve felsefe eğitimi','İyimserlik, ufuk, öğretme','Söz verip unutmak, aşırılık'],
+ ['Yöneticilik, mühendislik, devlet işleri, proje yönetimi','Disiplin, sorumluluk, uzun vade','Katılık, kendine yüklenmek'],
+ ['Teknoloji, bilim, sivil toplum, yenilikçi girişimler','Özgün fikir, topluluk ruhu','Mesafelilik, inat'],
+ ['Sanat, müzik, şifa meslekleri, manevi rehberlik, hayır işleri','Merhamet, hayal gücü, sezgi','Sınır koyamamak, kaçış'],
+];
+
+/* Diyanet dini günler (2026 sonu – 2027), kaynak: Diyanet takvimi, Milli Gazete derlemesi */
+const DINI=[
+ ['2026-12-10','Üç ayların başlangıcı ve Regaip Kandili','Recep ayı başlar. Regaip Kandili gecesi.'],
+ ['2027-01-04','Miraç Kandili',''],
+ ['2027-01-09','Şaban ayı başlar',''],
+ ['2027-01-22','Berat Kandili',''],
+ ['2027-02-08','Ramazan ayının ilk günü','İlk sahur 7–8 Şubat gecesi.'],
+ ['2027-03-05','Kadir Gecesi',''],
+ ['2027-03-08','Ramazan Bayramı arefesi',''],
+ ['2027-03-09','Ramazan Bayramı 1. gün','9–11 Mart'],
+ ['2027-03-10','Ramazan Bayramı 2. gün',''],
+ ['2027-03-11','Ramazan Bayramı 3. gün',''],
+ ['2027-05-15','Kurban Bayramı arefesi',''],
+ ['2027-05-16','Kurban Bayramı 1. gün','16–19 Mayıs'],
+ ['2027-05-17','Kurban Bayramı 2. gün',''],
+ ['2027-05-18','Kurban Bayramı 3. gün',''],
+ ['2027-05-19','Kurban Bayramı 4. gün',''],
+ ['2027-06-06','Hicri yılbaşı (1449)',''],
+ ['2027-06-15','Aşure Günü',''],
+ ['2027-08-13','Mevlid Kandili',''],
+ ['2027-11-29','Üç ayların başlangıcı',''],
+ ['2027-12-02','Regaip Kandili',''],
+ ['2027-12-24','Miraç Kandili',''],
+];
+const DINIMAP=Object.fromEntries(DINI.map(d=>[d[0],d]));
+
+/* Profiller. Doğum saati bilinmediği için öğlen 12.00 alınır. */
+/* Kişisel bilgiler koda yazılmaz: yalnızca bu cihazda (localStorage) saklanır. */
+let PROF=null;
+try{const k=new URLSearchParams(location.search).get('k');if(k){PROF=JSON.parse(decodeURIComponent(escape(atob(k))));localStorage.setItem('gd-prof',JSON.stringify(PROF));history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+try{PROF=PROF||JSON.parse(localStorage.getItem('gd-prof')||'null')}catch(e){}
+const PEOPLE={};
+function mkP(o){if(!o||!o.name||!/^\d{4}-\d\d-\d\d$/.test(o.date||''))return null;const[y,m,d]=o.date.split('-').map(Number);const birth=o.date+'T12:00:00+03:00';
+ return{name:o.name,date:o.date,birth,bday:[m,d],sun:Math.floor(window.Astronomy?window.Astronomy.SunPosition(new Date(birth)).elon/30:6)}}
+function loadPeople(){delete PEOPLE.fn;delete PEOPLE.es;const a=mkP(PROF&&PROF.fn),b=mkP(PROF&&PROF.es);if(a)PEOPLE.fn=a;if(b)PEOPLE.es=b}
+loadPeople();
+let st={p:'fn',period:'gun',sel:null,cat:'hepsi',other:null};
+try{Object.assign(st,JSON.parse(localStorage.getItem('gd-st')||'{}'));st.sel=null}catch(e){}
+const save=()=>{try{localStorage.setItem('gd-st',JSON.stringify({p:st.p,period:st.period,cat:st.cat}))}catch(e){}};
+
+const sunOf=id=>PEOPLE[id].sun;
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const noon=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+const fmt=d=>d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();
+const sgn=l=>Math.floor(((l%360)+360)%360/30);
+
+function lon(b,d){
+ if(b==='Sun')return AE.SunPosition(d).elon;
+ if(b==='Moon')return AE.EclipticGeoMoon(d).lon;
+ return AE.Ecliptic(AE.GeoVector(b,d,true)).elon;
+}
+const PL=[['Sun','☉','Güneş'],['Moon','☽','Ay'],['Mercury','☿','Merkür'],['Venus','♀','Venüs'],['Mars','♂','Mars'],['Jupiter','♃','Jüpiter'],['Saturn','♄','Satürn']];
+function retro(b,d){let a=lon(b,d),c=lon(b,new Date(d.getTime()+864e5));let x=c-a;if(x>180)x-=360;if(x<-180)x+=360;return x<0}
+
+const hijriFmt=(()=>{try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'})}catch(e){return null}})();
+function hijri(d){if(!hijriFmt)return null;const p=Object.fromEntries(hijriFmt.formatToParts(d).map(x=>[x.type,x.value]));return{d:+p.day,m:+p.month,y:parseInt(p.year)}}
+
+const cache={};
+function dayInfo(d){
+ const k=key(d);if(cache[k])return cache[k];
+ const t=noon(d);
+ const ml=lon('Moon',t),ph=AE.MoonPhase(t);
+ const r={k,d:t,dow:t.getDay(),moon:sgn(ml),phase:ph,grow:ph<180,
+  venus:sgn(lon('Venus',t)),jup:sgn(lon('Jupiter',t)),merR:retro('Mercury',t),venR:retro('Venus',t),h:hijri(t),dini:DINIMAP[k]};
+ r.biyz=r.h&&[13,14,15].includes(r.h.d);
+ return cache[k]=r;
+}
+function phaseName(p){return p<12?'Yeni ay':p<80?'Büyüyen hilal':p<100?'İlk dördün':p<168?'Büyüyen Ay':p<192?'Dolunay':p<260?'Küçülen Ay':p<280?'Son dördün':p<348?'Küçülen hilal':'Yeni ay'}
+
+/* Kişisel gün puanı: transit Ay'ın Güneş burcuna açısı + Venüs/Jüpiter + Merkür + dini günler */
+function score(sun,di){
+ const rel=(di.moon-sun+12)%12;let s=0;const why=[];
+ if(rel===0){s+=2;why.push(['p','Ay senin burcunda: enerjin ve görünürlüğün yüksek, kendin için adım atmaya uygun.'])}
+ else if(rel===4||rel===8){s+=2;why.push(['p','Ay '+S[di.moon]+' burcunda, senin burcunla uyumlu üçgen açıda: işler kolay akar.'])}
+ else if(rel===2||rel===10){s+=1;why.push(['p','Ay '+S[di.moon]+' burcunda, altmışlık açı: sohbet, tanışma ve küçük fırsatlar.'])}
+ else if(rel===3||rel===9){s-=1;why.push(['n','Ay '+S[di.moon]+' burcunda, kare açı: küçük sürtüşmelere karşı sabırlı ol.'])}
+ else if(rel===6){s-=1;why.push(['n','Ay karşı burcunda ('+S[di.moon]+'): ilişkilerde denge ve karşındakini dinlemek öne çıkar.'])}
+ else why.push(['','Ay '+S[di.moon]+' burcunda: sakin, kendi işine odaklanma günü.']);
+ const vr=(di.venus-sun+12)%12;if([0,4,8].includes(vr)){s+=1;why.push(['p','Venüs destekliyor: güzellik, sevgi ve uzlaşma işleri bereketli.'])}
+ const jr=(di.jup-sun+12)%12;if([0,4,8].includes(jr)){s+=1;why.push(['p','Jüpiter uyumlu: büyüme ve şans teması bu dönem arka planda.'])}
+ if(di.merR){s-=1;why.push(['n','Merkür geri hareket ediyor: imza, cihaz alımı ve yazışmalarda iki kez kontrol et.'])}
+ if(di.dow===5){s+=1;why.push(['p','Cuma: haftanın bayramı, dua ve sadaka için bereketli gün.'])}
+ if(di.dini){s+=1;why.push(['p',di.dini[1]+'.'])}
+ return{s,why,label:s>=3?'Bahtın açık':s>=1?'Güzel akış':s===0?'Dengeli':'Temkinli'};
+}
+/* Saç: Ay büyürken uzar ve gürleşir (halk ve Ay takvimi geleneği); Aslan ve Başak en iyi, Yengeç ve Balık kaçınılır. Cuma sünnet. */
+function hair(di){let s=0,n=[];if(di.grow){s+=1;n.push('Ay büyüyor')}else n.push('Ay küçülüyor (saç yavaş uzar)');
+ if([4,5].includes(di.moon)){s+=2;n.push('Ay '+S[di.moon]+' burcunda')}else if([1,6].includes(di.moon)){s+=1;n.push('Ay '+S[di.moon]+' burcunda')}else if([3,11].includes(di.moon)){s-=2;n.push('Ay '+S[di.moon]+' burcunda, önerilmez')}
+ if(di.dow===5){s+=1;n.push('Cuma, sünnet')}return{ok:s>=3,s,n}}
+const nail=di=>di.dow===5?'Cuma: tırnak kesmek sünnet (namazdan sonra efdal).':di.dow===4?'Perşembe: tırnak kesmek için uygun.':'Tırnak için en faziletli gün Cuma. 40 günü geçirmemek sünnettir.';
+
+/* Olaylar: 12 ay */
+function bisect(f,a,b){for(let i=0;i<30;i++){const m=new Date((a.getTime()+b.getTime())/2);if(f(m)===f(a))a=m;else b=m}return b}
+function buildEvents(){
+ const ev=[];const start=noon(new Date()),end=addD(start,366);
+ DINI.forEach(([k,t,x])=>{const d=new Date(k+'T12:00');if(d>=addD(start,-1)&&d<=end)ev.push({d,cat:'dini',t,x})});
+ let q=AE.SearchMoonQuarter(start);
+ while(q.time.date<end){if(q.quarter===0||q.quarter===2){const d=q.time.date;const ms=sgn(lon('Moon',d));ev.push({d,cat:'ay',t:(q.quarter===0?'Yeni ay':'Dolunay')+' '+S[ms]+' burcunda',x:q.quarter===0?'Niyet, yeni başlangıç ve tövbe için güzel bir zaman.':'Tamamlama, şükür ve bırakma zamanı. Duygular yoğun olabilir.'})}q=AE.NextMoonQuarter(q)}
+ let le=AE.SearchLunarEclipse(start);while(le.peak.date<end){ev.push({d:le.peak.date,cat:'ay',t:'Ay tutulması ('+({penumbral:'yarı gölge',partial:'parçalı',total:'tam'}[le.kind]||le.kind)+')',x:'Husuf namazı kılınabilecek bir vakit (görünürse).'});le=AE.NextLunarEclipse(le.peak)}
+ let se=AE.SearchGlobalSolarEclipse(start);while(se.peak.date<end){ev.push({d:se.peak.date,cat:'ay',t:'Güneş tutulması ('+({partial:'parçalı',annular:'halkalı',total:'tam',hybrid:'karma'}[se.kind]||se.kind)+')',x:'Küsuf namazı sünnettir, Türkiye\'den görünürse.'});se=AE.NextGlobalSolarEclipse(se.peak.date)}
+ let prev=retro('Mercury',start);for(let i=1;i<=366;i++){const d=addD(start,i),r=retro('Mercury',d);if(r!==prev){const exact=bisect(x=>retro('Mercury',x),addD(start,i-1),d);ev.push({d:exact,cat:'ay',t:r?'Merkür geri harekete başlıyor':'Merkür düz harekete dönüyor',x:r?'Üç hafta kadar sözleşme, elektronik alışveriş ve yazışmalarda dikkat.':'İletişim ve planlar yeniden akmaya başlar.'});prev=r}}
+ let ps=sgn(lon('Sun',start));for(let i=1;i<=366;i++){const d=addD(start,i),ns=sgn(lon('Sun',d));if(ns!==ps){const exact=bisect(x=>sgn(lon('Sun',x)),addD(start,i-1),d);ev.push({d:exact,cat:'ay',t:'Güneş '+S[ns]+' burcuna geçiyor',x:S[ns]+' sezonu başlar.'+(PEOPLE.fn&&ns===PEOPLE.fn.sun?' Senin mevsimin!':'')});ps=ns}}
+ for(const id of Object.keys(PEOPLE)){const P=PEOPLE[id];for(const y of[start.getFullYear(),start.getFullYear()+1]){const d=new Date(y,P.bday[0]-1,P.bday[1],12);if(d>=start&&d<=end)ev.push({d,cat:'kisisel',who:id,t:(id==='fn'?'Doğum günün':'Doğum günü: '+P.name)+' ('+(y-+P.birth.slice(0,4))+' yaş)',x:id==='fn'?'Güneş doğduğun yere döner: yeni yaşın niyetini yazmak için en güzel gün.':''})}}
+ const months={};for(let i=0;i<366;i++){const d=addD(start,i),di=dayInfo(d),mk=d.getFullYear()*12+d.getMonth();(months[mk]||(months[mk]=[])).push(di)}
+ for(const mk in months){const arr=months[mk];
+  for(const id of Object.keys(PEOPLE)){const sun=sunOf(id);arr.map(di=>({di,sc:score(sun,di)})).filter(x=>x.sc.s>=3).sort((a,b)=>b.sc.s-a.sc.s).slice(0,3).sort((a,b)=>a.di.d-b.di.d)
+   .forEach(x=>ev.push({d:x.di.d,cat:'sans',who:id,t:(id==='fn'?'Bahtının açık olduğu gün':'Bahtı açık gün: '+PEOPLE[id].name),x:x.sc.why.filter(w=>w[0]==='p').map(w=>w[1]).slice(0,2).join(' ')}))}
+  arr.map(di=>({di,h:hair(di)})).filter(x=>x.h.ok).sort((a,b)=>b.h.s-a.h.s).slice(0,2).sort((a,b)=>a.di.d-b.di.d).forEach(x=>ev.push({d:x.di.d,cat:'sac',t:'Saç kesimi için güzel gün',x:x.h.n.join(', ')+'.'}));
+  arr.filter(di=>di.biyz&&di.h.d===13).forEach(di=>ev.push({d:di.d,cat:'dini',t:'Eyyâm-ı bîz orucu başlıyor ('+HM[di.h.m-1]+' 13–15)',x:'Hicri ayın 13, 14 ve 15. günleri oruç tutmak sünnettir. Diyanet takvimiyle bir gün fark edebilir.'}));
+ }
+ return ev.sort((a,b)=>a.d-b.d);
+}
+
+/* ÇARK */
+function wheel(){
+ const svg=$('wheel'),now=new Date(),sun=sunOf(st.p);const R=262,r2=192,r3=140;
+ const pt=(deg,rad)=>{const a=(180-deg)*Math.PI/180;return[Math.cos(a)*rad,-Math.sin(a)*rad]};
+ let h=`<circle r="${R+20}" fill="#ffffff08"/>`;
+ for(let i=0;i<12;i++){const a0=i*30,a1=a0+30;const p0=pt(a0,R),p1=pt(a1,R),q0=pt(a0,r2),q1=pt(a1,r2);
+  const me=i===sun;h+=`<path d="M${q0} L${p0} A${R} ${R} 0 0 0 ${p1} L${q1} A${r2} ${r2} 0 0 1 ${q0}Z" fill="${me?'#ff8a7a':i%2?'#ffffff12':'#ffffff1e'}" stroke="#1a1128" stroke-width="2"/>`;
+  const [gx,gy]=pt(a0+15,(R+r2)/2+21),[lx,ly]=pt(a0+15,(R+r2)/2-22);
+  h+=`<text x="${gx}" y="${gy}" text-anchor="middle" font-size="25" fill="${me?'#1a1128':'#cbb8ff'}">${G[i]}</text><text x="${lx}" y="${ly}" class="nm" text-anchor="middle" font-size="18" fill="${me?'#1a1128':'#f1eaff'}" font-family="Outfit">${S[i]}</text>`}
+ h+=`<circle r="${r2}" fill="none" stroke="#ffffff30"/><circle r="${r3}" fill="none" stroke="#ffffff18"/>`;
+ const used=[];
+ PL.forEach(([b,g,n])=>{const l=lon(b,now);let rad=r2-28;while(used.some(u=>Math.abs(((u.l-l+540)%360)-180)>170&&u.rad===rad))rad-=36;used.push({l,rad});const[x,y]=pt(l,rad);
+  h+=`<g><circle cx="${x}" cy="${y}" r="17" fill="${b==='Moon'?'#f1eaff':b==='Sun'?'#ffcf6b':'#3a2c52'}"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" fill="${b==='Moon'||b==='Sun'?'#1a1128':'#f1eaff'}">${g}\uFE0E</text><title>${n}: ${S[sgn(l)]} ${(l%30).toFixed(0)}°</title></g>`});
+ const ph=AE.MoonPhase(now),il=AE.Illumination('Moon',now).phase_fraction;
+ const k=Math.cos(ph*Math.PI/180),rm=58;
+ const lit=`M0 ${-rm} A${rm} ${rm} 0 0 ${ph<180?1:0} 0 ${rm} A${Math.abs(k*rm)} ${rm} 0 0 ${(ph<180)===(k>0)?0:1} 0 ${-rm}Z`;
+ h+=`<circle r="${rm}" fill="#2a1b42" stroke="#cbb8ff55"/><path d="${lit}" fill="#f1eaff"/>`;
+ h+=`<text y="${rm+30}" text-anchor="middle" font-size="15" fill="#cbb8ff" font-family="Outfit">${phaseName(ph)} · %${Math.round(il*100)}</text>`;
+ svg.innerHTML=h;
+}
+
+function hero(d){
+ const di=dayInfo(d),sun=sunOf(st.p),sc=score(sun,di),hr=hair(di),P=PEOPLE[st.p];
+ const today=key(d)===key(new Date());
+ $('h-date').textContent=(today?'Bugün, ':'')+DAYS[di.dow]+' '+fmt(di.d)+(di.h?' · '+di.h.d+' '+HM[di.h.m-1]+' '+di.h.y:'');
+ $('h-verdict').innerHTML=`${esc(S[sun]+' için')}: <b>${esc(sc.label)}</b>`;
+ $('h-reasons').innerHTML=sc.why.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
+ const facts=[['Ay',S[di.moon]+' burcunda, '+phaseName(di.phase).toLowerCase()],['Saç',hr.ok?'Kesim için uygun':'Bugün değil'],['Tırnak',di.dow===5?'Sünnet günü (Cuma)':di.dow===4?'Uygun (Perşembe)':'Cuma\'yı bekle'],['Manevi',di.dini?di.dini[1]:di.biyz?'Eyyâm-ı bîz (sünnet oruç)':[1,4].includes(di.dow)?'Pazartesi/Perşembe orucu sünnet':di.dow===5?'Cuma, Kehf suresi ve salavat':'Günün virdi: istiğfar']];
+ $('h-facts').innerHTML=facts.map(([a,b])=>`<div class="fact"><small>${a}</small><span>${esc(b)}</span></div>`).join('');
+}
+
+function strip(){
+ const t0=noon(new Date()),sun=sunOf(st.p),mo=addD(t0,-((t0.getDay()+6)%7));
+ let h=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(w=>`<div class="wh">${w}</div>`).join('');
+ for(let i=0;i<35;i++){const d=addD(mo,i),past=d<t0&&key(d)!==key(t0);
+  if(past){h+=`<div class="day past"><span class="w"></span><span class="n">${d.getDate()}</span><span class="m"></span></div>`;continue}
+  const di=dayInfo(d),sc=score(sun,di),hr=hair(di);
+  const pd=Math.min(Math.abs(di.phase),Math.abs(di.phase-180),360-di.phase);
+  const m=(hr.ok?'S':'')+(di.dow===5?'T':'')+(di.dini?'K':'')+(pd<6.5?'●':'')+(di.merR?'R':'');
+  const ml=(d.getDate()===1||key(d)===key(t0))?MON[d.getMonth()].slice(0,3):'';
+  h+=`<button class="day ${sc.s>=3?'s3':sc.s>=1?'s2':sc.s<0?'sneg':''} ${key(d)===key(t0)?'today':''} ${st.sel===di.k?'sel':''}" data-k="${di.k}" aria-label="${DAYS[di.dow]} ${fmt(d)}: ${sc.label}"><span class="w">${ml}</span><span class="n">${d.getDate()}</span><span class="m">${m}</span></button>`}
+ $('strip').innerHTML=h;
+}
+$('strip').addEventListener('click',e=>{const b=e.target.closest('button.day');if(!b)return;st.sel=b.dataset.k;const[y,m,d]=b.dataset.k.split('-').map(Number);hero(new Date(y,m-1,d,12));strip();$('bugun').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+
+/* YORUMLAR */
+const PER={gun:'Günlük',hafta:'Haftalık',ay:'Aylık',yil:'Yıllık'};
+function periodRange(p){const t=noon(new Date());if(p==='gun')return fmt(t);
+ if(p==='hafta'){const mo=addD(t,-((t.getDay()+6)%7));return fmt(mo)+' – '+fmt(addD(mo,6))}
+ if(p==='ay')return MON[t.getMonth()]+' '+t.getFullYear();return String(t.getFullYear()+(t.getMonth()===11&&t.getDate()>14?1:0))}
+function readingSign(){return st.other??sunOf(st.p)}
+function skyText(){const t=new Date(),di=dayInfo(t);return PL.map(([b,,n])=>n+' '+S[sgn(lon(b,t))]+(b!=='Sun'&&b!=='Moon'&&retro(b,t)?' (geri)':'')).join(', ')+'; Ay evresi: '+phaseName(di.phase)}
+function cKey(){return 'gd-y-'+readingSign()+'-'+st.period+'-'+periodRange(st.period)}
+function localReading(){
+ const sg=readingSign(),di=dayInfo(new Date()),sc=score(sg,di);
+ return{ozet:sc.why.map(w=>w[1]).join(' '),tavsiye:sc.s>=2?'Ertelediğin bir görüşmeyi ya da başvuruyu bugün yap.':sc.s<0?'Büyük kararları birkaç gün sonraya bırak, bugün toparlan.':'Rutinini koru, küçük bir iyilik yap.',local:true}}
+function showReading(r){
+ const sg=readingSign();
+ $('y-title').textContent=PER[st.period]+' yorum: '+S[sg]+' ('+periodRange(st.period)+')';
+ const parts=[['Genel','ozet'],['Aşk ve ilişkiler','ask'],['İş ve kariyer','is'],['Para','para'],['Sağlık','saglik'],['Manevi tavsiye','manevi'],['Öneri','tavsiye']];
+ let h=parts.filter(p=>r[p[1]]).map(p=>`<h4>${p[0]}</h4><p>${esc(r[p[1]])}</p>`).join('');
+ if(r.ozel_gunler&&r.ozel_gunler.length)h+=`<h4>Dönemin öne çıkan günleri</h4><p>${r.ozel_gunler.map(esc).join('<br>')}</p>`;
+ if(r.local)h+=`<p class="mute">Bu kısa yorum sayfanın kendi gökyüzü hesabından. Kaynaklardan derlenmiş ayrıntılı yorum için yukarıdaki düğmeye bas.</p>`;
+ const src=(r.kaynaklar||[]).filter(s=>/^https:\/\//.test(s.url||''));
+ if(src.length)h+=`<div class="src"><h4>Kaynaklar</h4>${src.map(s=>`<div><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.baslik||s.url)}</a></div>`).join('')}</div>`;
+ $('y-out').innerHTML='<div class="fade">'+h+'</div>';
+}
+function sky(){const t=new Date();
+ $('y-sky').innerHTML='<h3>Gökyüzü şu an</h3>'+PL.map(([b,g,n])=>{const l=lon(b,t);return `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><span>${g}\uFE0E ${n}</span><span>${S[sgn(l)]} ${Math.floor(l%30)}°${b!=='Sun'&&b!=='Moon'&&retro(b,t)?' <span class="tag warn">geri</span>':''}</span></div>`}).join('')+'<p class="mute" style="font-size:14px;margin-top:10px">Bu değerler internetten değil, doğrudan astronomik hesapla bulunur; o yüzden her kaynaktan daha güvenilirdir.</p>'}
+function loadReading(){let r=null;try{r=JSON.parse(localStorage.getItem(cKey())||'null')}catch(e){}showReading(r||localReading())}
+let sample=null,busy=false;
+async function getReading(){
+ if(busy)return;const btn=$('y-get');
+ if(!sample){$('y-out').innerHTML='<p class="mute">Kaynaklardan derlenen ayrıntılı yorum yalnızca uygulamanın Claude içindeki sürümünde çalışır.</p><p><a href="https://claude.ai/artifact/9TLprSyHsPkGaDKMSdxhrK" target="_blank" rel="noopener">Claude\'da aç</a></p>';return}
+ busy=true;btn.disabled=true;const old=btn.textContent;btn.textContent='Kaynaklar taranıyor…';
+ $('y-out').innerHTML='<p class="loading">Güvenilir astroloji kaynakları taranıyor, bu yarım dakika kadar sürebilir…</p>';
+ const sg=readingSign(),per=PER[st.period],rng=periodRange(st.period);
+ const prompt=`Türkçe yazan, dengeli ve sıcak bir astroloji editörüsün. Görev: ${S[sg]} (${SEN[sg]}) burcu için ${per.toLowerCase()} yorum. Dönem: ${rng}.
+Hesaplanmış, kesin gökyüzü verisi (bugün): ${skyText()}.
+İnternette tanınmış, uzun soluklu ve uzman astroloji kaynaklarında (ör. Cafe Astrology, Astrostyle, Astrology King, Susan Miller Astrology Zone, Türkçe'de Zeynep Turan, Hande Kazanova gibi bilinen astrologların köşeleri) bu dönemin ${SEN[sg]} / ${S[sg]} yorumlarını ara. Kaynakların ortak noktalarını sentezle, gökyüzü verisiyle tutarlı olsun. Kaynakta olmayan kesin kehanetlerde bulunma, korkutucu dil kullanma.
+"manevi" alanına astrolojiden bağımsız, İslami geleneğe uygun kısa bir tefekkür veya dua önerisi yaz (yıldızlara hüküm yükleme).
+Yalnızca şu JSON'u döndür: {"ozet":"3-4 cümle","ask":"2 cümle","is":"2 cümle","para":"1-2 cümle","saglik":"1-2 cümle","manevi":"1-2 cümle","tavsiye":"1 cümle","ozel_gunler":["dönem içindeki önemli tarihler ve kısa açıklama, en fazla 4"],"kaynaklar":[{"baslik":"...","url":"https://..."}]}`;
+ try{const r=await sample.json(prompt,{webSearch:true,modelTier:'default'});
+  if(r&&typeof r==='object'){try{localStorage.setItem(cKey(),JSON.stringify(r))}catch(e){}showReading(r)}else throw{message:'Boş yanıt'}}
+ catch(e){if(e&&e.code==='not_granted'){btn.hidden=true;showReading(localReading())}
+  else $('y-out').innerHTML='<p class="mute">'+esc(e&&e.code==='rate_limited'?'Şu an sınırına ulaşıldı, biraz sonra tekrar dene.':'Yorum alınamadı. Biraz sonra tekrar dene.')+'</p>'}
+ finally{busy=false;btn.disabled=false;btn.textContent=old}
+}
+$('y-get').onclick=getReading;
+for(const p of Object.keys(PER))$('t-'+p).onclick=()=>{st.period=p;save();periodBtns();loadReading()};
+function periodBtns(){for(const p of Object.keys(PER))$('t-'+p).classList.toggle('on',st.period===p)}
+
+/* ÖZEL GÜNLER */
+let EV=[],showAll=false;
+const CATS=[['hepsi','Hepsi'],['dini','Dini günler'],['sans','Şanslı günler'],['sac','Saç kesimi'],['ay','Ay ve gezegenler'],['kisisel','Doğum günleri']];
+function chips(){$('chips').innerHTML=CATS.map(([k,n])=>`<button data-c="${k}" class="${st.cat===k?'on':''}">${n}</button>`).join('')}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.cat=b.dataset.c;save();chips();events()});
+const catTag={dini:['rel','Dini'],sans:['good','Şans'],sac:['good','Saç'],ay:['','Gökyüzü'],kisisel:['warn','Kişisel']};
+function visibleEv(){return EV.filter(e=>(st.cat==='hepsi'||e.cat===st.cat)&&(!e.who||e.cat==='kisisel'||e.who===st.p))}
+function gcal(e){const a=key(e.d).replace(/-/g,''),b=key(addD(e.d,1)).replace(/-/g,'');return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.t)+'&dates='+a+'/'+b+'&details='+encodeURIComponent((e.x||'')+' (Gökyüzü Defterim)')}
+function events(){
+ const v=visibleEv();
+ let lastM=-1;const lim=showAll?v.length:v.filter(e=>e.d<addD(noon(new Date()),92)).length;
+ $('events').innerHTML=v.slice(0,lim).map(e=>{const[c,n]=catTag[e.cat];const mk=e.d.getFullYear()*12+e.d.getMonth();const head=mk!==lastM?`<div class="mh">${MON[e.d.getMonth()]} ${e.d.getFullYear()}</div>`:'';lastM=mk;return head+`<div class="ev"><div class="d">${e.d.getDate()} ${MON[e.d.getMonth()].slice(0,3)}<small>${DAYS[e.d.getDay()]}</small></div><div class="t"><b>${esc(e.t)}</b> <span class="tag ${c}">${n}</span>${e.x?`<div>${esc(e.x)}</div>`:''}</div><a href="${esc(gcal(e))}" target="_blank" rel="noopener">Takvime ekle</a></div>`}).join('')+(lim<v.length?`<button class="more" id="ev-more">Tüm yılı göster (${v.length-lim} gün daha)</button>`:'')||'<p class="mute">Bu kategoride gün yok.</p>';
+ const mb=$('ev-more');if(mb)mb.onclick=()=>{showAll=true;events()};
+ $('ics-msg').textContent=v.length+' gün';
+ window.__rows=v.map(e=>({Tarih:fmt(e.d),Gün:DAYS[e.d.getDay()],Başlık:e.t,Açıklama:e.x||'',Kategori:catTag[e.cat][1]}));
+}
+addEventListener('claude:export',e=>e.detail.setRows('#events',window.__rows||[]));
+let downloads=null;
+$('ics').onclick=async()=>{
+ const v=visibleEv(),stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ const f=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+ const body=v.map((e,i)=>['BEGIN:VEVENT','UID:gd-'+key(e.d)+'-'+i+'-'+e.cat+'@gokyuzu','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+key(e.d).replace(/-/g,''),'DTEND;VALUE=DATE:'+key(addD(e.d,1)).replace(/-/g,''),'SUMMARY:'+f(e.t),'DESCRIPTION:'+f(e.x||''),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+f(e.t),'TRIGGER;RELATED=START:PT9H','END:VALARM','END:VEVENT'].join('\r\n')).join('\r\n');
+ const ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Gokyuzu defterim//TR\r\nCALSCALE:GREGORIAN\r\nX-WR-CALNAME:Gökyüzü Defterim\r\n'+body+'\r\nEND:VCALENDAR\r\n';
+ if(!downloads){try{const u=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='gokyuzu-defterim.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);$('ics-msg').textContent='Dosya hazır. Açınca takvimine eklenir, her gün sabah 09.00\'da hatırlatır.'}catch(e){$('ics-msg').textContent='İndirme yapılamadı. Satırlardaki "Takvime ekle" bağlantılarını kullanabilirsin.'}return}
+ try{await downloads.save({filename:'gokyuzu-defterim.ics',data:new Blob([ics],{type:'text/calendar'})});$('ics-msg').textContent='Dosya hazır. Telefonunda açınca takvimine eklenir, her gün sabah 09.00\'da hatırlatır.'}
+ catch(e){$('ics-msg').textContent='İndirme iptal edildi ya da yapılamadı.'}
+};
+
+/* MİZAÇ */
+function moonDay(ds){const a=new Date(ds+'T00:00:00+03:00'),b=new Date(ds+'T23:59:00+03:00'),sa=sgn(lon('Moon',a)),sb=sgn(lon('Moon',b));
+ if(sa===sb)return 'Doğum günü Ay bütün gün '+S[sa]+' burcundaydı, yani doğum saati ne olursa olsun Ay burcu '+S[sa]+'.';
+ const t=bisect(x=>sgn(lon('Moon',x)),a,b),tr=new Date(t.getTime()+3*3600e3);return 'Doğum günü Ay, Türkiye saatiyle '+pad(tr.getUTCHours())+'.'+pad(tr.getUTCMinutes())+' civarına kadar '+S[sa]+', sonra '+S[sb]+' burcundaydı. Doğum saati bilinirse Ay burcu kesinleşir.'}
+function natal(id){const d=new Date(PEOPLE[id].birth);return PL.map(([b,g,n])=>[n,S[sgn(lon(b,d))]])}
+function mizac(){
+ const sun=sunOf(st.p),P=PEOPLE[st.p],el=sun%4,M=MIZ[el],J=JOBS[sun];
+ $('m-title').textContent='Mizaç ve uygun işler: '+PEOPLE[st.p].name+' ('+S[sun]+')';
+ const nat=natal(st.p);
+ const moonNote=moonDay(P.date);
+ $('m-grid').innerHTML=`<div class="card"><h3>${esc(M.n)}</h3><p class="mute" style="margin-top:0">${EL[el]} unsuru · klasik dört mizaç</p><p>${esc(M.d)}</p><p><b>Dengeleyen şeyler:</b> ${esc(M.den)}</p><p class="mute" style="font-size:14px">Burç ve unsur ile mizaç (hılt) eşleşmesi, Marifetname'nin de dayandığı klasik İslam tıbbı ve hey'et geleneğinden gelir.</p></div>
+ <div class="card"><h3>Sana uygun işler</h3><p>${esc(J[0])}</p><p><span class="tag good">Güçlü yön</span> ${esc(J[1])}</p><p><span class="tag warn">Dikkat</span> ${esc(J[2])}</p></div>
+ <div class="card"><h3>Doğum haritası, yaklaşık</h3>${nat.map(([n,s])=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span>${n}</span><span>${s}</span></div>`).join('')}<p class="mute" style="font-size:14px">${esc(moonNote)}</p></div>`;
+}
+
+/* TÜM BURÇLAR */
+function signs(){const di=dayInfo(new Date()),me=sunOf(st.p);
+ $('signs').innerHTML=S.map((n,i)=>{const sc=score(i,di);return `<button class="sign ${i===me?'me':''}" data-s="${i}"><span class="g">${G[i]}</span><b>${n}</b><small>${RANGES[i]}</small><span class="tag ${sc.s>=3?'good':sc.s<0?'warn':''}">${sc.label}</span></button>`}).join('')}
+$('signs').addEventListener('click',e=>{const b=e.target.closest('.sign');if(!b)return;const i=+b.dataset.s;st.other=i===sunOf(st.p)?null:i;loadReading();if(location.hash!=='#yorumlar')location.hash='yorumlar';else $('yorumlar').scrollIntoView()});
+
+
+function openSetup(){const d=$('setup');$('su-n1').value=PROF?.fn?.name||'';$('su-d1').value=PROF?.fn?.date||'';$('su-n2').value=PROF?.es?.name||'';$('su-d2').value=PROF?.es?.date||'';$('su-msg').textContent='';try{d.showModal()}catch(e){d.setAttribute('open','')}}
+function readSetup(){const n1=$('su-n1').value.trim(),d1=$('su-d1').value,n2=$('su-n2').value.trim(),d2=$('su-d2').value;if(!n1||!d1)return null;const o={fn:{name:n1,date:d1}};if(n2&&d2)o.es={name:n2,date:d2};return o}
+$('su-f').addEventListener('submit',e=>{const o=readSetup();if(!o){e.preventDefault();$('su-msg').textContent='Adını ve doğum tarihini yaz.';return}
+ PROF=o;try{localStorage.setItem('gd-prof',JSON.stringify(o))}catch(x){}loadPeople();for(const k in cache)delete cache[k];setP(PEOPLE[st.p]?st.p:'fn')});
+$('su-link').onclick=async()=>{const o=readSetup();if(!o){$('su-msg').textContent='Önce bilgileri doldur.';return}
+ const u=location.origin+location.pathname+'?k='+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+ try{await navigator.clipboard.writeText(u);$('su-msg').textContent='Bağlantı kopyalandı. Diğer telefonda açınca bilgiler oraya da kaydedilir. Bu bağlantıyı yalnızca güvendiğin kişiye gönder.'}catch(e){$('su-msg').textContent=u}};
+$('edit-p').onclick=openSetup;
+function setP(p){if(!PEOPLE[p])p='fn';st.p=p;st.other=null;st.sel=null;save();$('p-fn').classList.toggle('on',p==='fn');$('p-es').classList.toggle('on',p==='es');all()}
+$('p-fn').onclick=()=>setP('fn');$('p-es').onclick=()=>setP('es');
+
+function names(){$('p-fn').textContent=PEOPLE.fn?.name||'Ben';$('p-es').textContent=PEOPLE.es?.name||'';$('p-es').hidden=!PEOPLE.es;if(!PEOPLE[st.p])st.p='fn'}
+function all(){names();wheel();hero(new Date());strip();periodBtns();loadReading();sky();EV=buildEvents();chips();events();mizac();signs()}
+const VIEWS=['bugun','yorumlar','takvim','mizac','burclar'];const mob=()=>matchMedia('(max-width:1180px)').matches;
+function nav(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h='bugun';document.body.dataset.v=h;document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false'));if(mob())scrollTo(0,0)}
+addEventListener('hashchange',nav);nav();
+
+if(!AE){$('h-date').textContent='Gökyüzü kütüphanesi yüklenemedi. Sayfayı yenile.'}
+else if(!PEOPLE.fn){openSetup()}
+else{$('p-fn').classList.toggle('on',st.p==='fn');$('p-es').classList.toggle('on',st.p==='es');all();
+ if(location.hash.length>1&&!mob()){const t=document.getElementById(location.hash.slice(1));t&&t.scrollIntoView()}}
+setInterval(()=>{if(AE)wheel()},600000);
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{try{sample=await window.claude?.use?.('sample')}catch(e){}if(!sample)$('y-get').title='claude.ai üzerinde açınca çalışır';
+ try{downloads=await window.claude?.use?.('downloads')}catch(e){}})();
+}
+</script>
+</body>
+</html>
